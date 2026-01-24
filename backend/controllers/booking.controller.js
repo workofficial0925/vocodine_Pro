@@ -2,8 +2,8 @@
 // Includes creating booking, fetching bookings, delete bookings
 // Integrates weather API to suggest indoor/outdoor seating
 import { v4 as uuidv4 } from "uuid";
-import { getWeatherForDate } from "../config/weather";
-import Booking from "../models/booking.model";
+import { getWeatherForDate } from "../config/weather.js";
+import Booking from "../models/booking.model.js";
 
 /**
  * Create a new booking
