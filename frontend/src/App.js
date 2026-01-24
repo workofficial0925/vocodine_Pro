@@ -1,23 +1,16 @@
-import logo from './logo.svg';
 import './App.css';
+import VoiceAssistant from './components/VoiceAssistant';
 
 function App() {
+
+  const handleUserMessage = (message) => {
+    console.log("User said:", message);
+  }
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div style={{ padding: "24px" }}>
+      <h1>Restaurant Booking Voice Agent</h1>
+      <VoiceAssistant onUserMessage={handleUserMessage} />
     </div>
   );
 }
