@@ -1,0 +1,41 @@
+// Centralized API service for backend communication
+// Uses axios to talk to Node + Express backend
+
+import axios from "axios";
+
+// Base backend URL
+const API = axios.create({
+    baseURL: "http://localhost:8082/api",
+});
+
+/**
+ * Create a new restaurant booking
+ */
+export const createBooking = async (bookingData) => {
+    const response = await API.post("/bookings", bookingData);
+    return response.data;
+};
+
+/**
+ * Fetch all bookings
+ */
+export const getAllBookings = async () => {
+    const response = await API.get("/bookings");
+    return response.data;
+};
+
+/**
+ * Fetch a single booking by bookingId
+ */
+export const getBookingById = async (bookingId) => {
+    const response = await API.get(`/bookings/${bookingId}`);
+    return response.data;
+};
+
+/**
+ * Delete a booking by bookingId
+ */
+export const deleteBooking = async (bookingId) => {
+    const response = await API.delete(`/bookings/${bookingId}`);
+    return response.data;
+};
