@@ -209,7 +209,7 @@ vocodine/
 
 ## 📝 My Approach
 
- - When building VocoDine, I wanted the app to be **easy to use** and the **code easy to read and maintain**. Here’s how I handled the main parts of the project:
+When building VocoDine, I wanted the app to be **easy to use** and the **code easy to read and maintain**. Here’s how I handled the main parts of the project:
 
 ### Step-Based Conversation Flow
 - Implemented a step-by-step system (state machine) for the voice interaction.
@@ -220,3 +220,8 @@ vocodine/
 - People don’t always say exact dates like “January 26th.”
 - Used `chrono-node` to interpret phrases like “tomorrow” or “next Friday.”
 - This allows the app to store dates in a proper format that the database understands.
+
+### Real Weather Integration
+- The backend fetches **real-time weather data** using **OpenWeather API** instead of using static labels.
+- The agent uses this information to give **spoken suggestions** for indoor or outdoor seating.
+- Different sentences are chosen based on the forecast, giving users a more natural and helpful conversation.
