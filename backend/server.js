@@ -9,22 +9,35 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 8082;
 
-// Middleware
+// Middlewares
+// Enable Cross-Origin Resource Sharing for frontend access
 app.use(cors());
+// Parse incoming JSON request bodies
 app.use(express.json());
 
-// Test route
+// Health Check route to verify backend status
 app.get("/api/health", (req, res) => {
-    res.send("Vocodine backend is running!");
+  res.send("Vocodine backend is running!");
 });
 
-// Connect to MongoDB
+// Initialize connection to MongoDB database
 connectDB();
 
 // All API routes
 app.use("/api", routes);
 
-// Start server
+// Global Error Handler Middleware
+app.use((err, req, res, next) => {
+  console.error("Global Error Log:", err.stack);
+
+  const statusCode = err.statusCode || 500;
+  res.status(statusCode).json({
+    success: false,
+    message: err.message || "Internal Server Error",
+  });
+});
+
+// Start the server
 app.listen(PORT, () => {
-    console.log(`Server running successfully on PORT: ${PORT}`);
+  console.log(`Server running successfully on PORT: ${PORT}`);
 });

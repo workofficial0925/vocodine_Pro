@@ -1,6 +1,12 @@
+/**
+ * UI Component to display the AI Assistant's messages
+ * @param {string} message - The current text response from the agent
+ */
 const AgentBubble = ({ message }) => (
   <div className="agent-bubble">
-    <p><strong>Agent:</strong> {message}</p>
+    <p>
+      <strong>Agent:</strong> {message}
+    </p>
   </div>
 );
 

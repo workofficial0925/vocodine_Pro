@@ -4,8 +4,14 @@ import weatherRoutes from "./weather.route.js";
 
 const router = express.Router();
 
-// Booking routes
+/**
+ * Main API Router configuration
+ */
+
+// Handles all reservation, analytics, and booking management endpoints
 router.use("/bookings", bookingRoutes);
+
+// Handles weather forecasting and location-based data services
 router.use("/weather", weatherRoutes);
 
 export default router;
