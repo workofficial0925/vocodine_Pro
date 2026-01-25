@@ -16,7 +16,7 @@ This project demonstrates voice interaction, backend integration, real-world API
 
 ---
 
-## Features
+## ✨ Features
 
 ### 🎙️ Voice-Based Conversation
 - Uses the Web Speech API for speech-to-text.
@@ -108,3 +108,22 @@ To get started with **VocoDine**, follow these steps:
    ```bash
    npm run dev
    ```
+
+### 3. Frontend Setup
+
+   Navigate to the `frontend` directory and install dependencies:
+
+   ```bash
+   cd frontend
+   npm install
+   ```
+
+   Start the React development server:
+
+   ```bash
+   npm start
+   ```
+
+
+
+---
