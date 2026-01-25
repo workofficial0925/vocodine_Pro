@@ -23,4 +23,8 @@ This project demonstrates voice interaction, backend integration, real-world API
 - Uses browser Text-to-Speech for assistant responses.
 - Users can speak naturally (e.g., “Table for two tomorrow evening”).
 
+### 🗓️ Smart Date & Number Handling
+- Converts spoken dates like “tomorrow” or “next Monday” into real dates using chrono-node.
+- Converts spoken numbers like “two guests” into numeric values before saving.
+
 ---
