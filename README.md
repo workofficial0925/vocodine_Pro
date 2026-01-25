@@ -205,11 +205,18 @@ vocodine/
 
 > The assistant never skips steps and handles both positive and negative responses.
 
+---
+
 ## 📝 My Approach
 
-When building VocoDine, I wanted the app to be **easy to use** and the **code easy to read and maintain**. Here’s how I handled the main parts of the project:
+ - When building VocoDine, I wanted the app to be **easy to use** and the **code easy to read and maintain**. Here’s how I handled the main parts of the project:
 
 ### Step-Based Conversation Flow
 - Implemented a step-by-step system (state machine) for the voice interaction.
 - The conversation starts at Step 1 and only moves forward when the app receives the required input.
 - This ensures the assistant doesn’t skip important details, like the number of guests, and keeps the flow logical and predictable.
+
+### Handling Dates Naturally
+- People don’t always say exact dates like “January 26th.”
+- Used `chrono-node` to interpret phrases like “tomorrow” or “next Friday.”
+- This allows the app to store dates in a proper format that the database understands.
