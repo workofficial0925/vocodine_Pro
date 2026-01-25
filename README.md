@@ -53,3 +53,13 @@ This project demonstrates voice interaction, backend integration, real-world API
 - Export booking data to CSV.
 
 ---
+
+## Tech Stack
+
+### Frontend 💻
+- React.js
+- Web Speech API
+- react-speech-recognition
+- Axios
+- Chart.js
+- CSS (for styling components and layout)
