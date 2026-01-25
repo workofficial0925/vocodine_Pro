@@ -1,0 +1,15 @@
+# 🎙️ VocoDine – Voice-Based Restaurant Booking App
+
+## Overview
+
+VocoDine is a full-stack MERN application that allows users to book a restaurant table using their voice.
+The app guides the user through a natural step-by-step conversation, collecting all necessary booking details like number of guests, date, time, cuisine preference, and any 
+special requests.
+
+It also checks the real-time weather for the chosen date and suggests indoor or outdoor seating accordingly. Once the user confirms the booking, the details are saved in the 
+database and a confirmation email is sent automatically.
+
+For admins, VocoDine provides a simple Admin Dashboard where they can view all bookings, track analytics such as total bookings, popular cuisines, and peak booking hours, and 
+export the booking data to CSV for offline use.
+
+This project demonstrates voice interaction, backend integration, real-world API usage, and clean data handling, making it fully functional and assessment-ready.
