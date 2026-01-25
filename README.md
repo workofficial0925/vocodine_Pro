@@ -225,3 +225,7 @@ When building VocoDine, I wanted the app to be **easy to use** and the **code ea
 - The backend fetches **real-time weather data** using **OpenWeather API** instead of using static labels.
 - The agent uses this information to give **spoken suggestions** for indoor or outdoor seating.
 - Different sentences are chosen based on the forecast, giving users a more natural and helpful conversation.
+
+### Keeping Data Clean
+- Voice inputs are normalized before saving: numbers, dates, and times are stored in consistent formats.
+- Ensures accurate records and avoids errors in the database.
