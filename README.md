@@ -27,4 +27,10 @@ This project demonstrates voice interaction, backend integration, real-world API
 - Converts spoken dates like “tomorrow” or “next Monday” into real dates using chrono-node.
 - Converts spoken numbers like “two guests” into numeric values before saving.
 
+### 🌦️ Weather-Aware Seating Suggestions
+- Fetches real weather data from OpenWeatherMap.
+- If rain is expected, the assistant suggests indoor seating.
+- If the weather is clear, it suggests outdoor seating.
+- Weather suggestions are spoken to the user as part of the conversation.
+
 ---
