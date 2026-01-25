@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import VoiceAssistant from "../components/VoiceAssistant";
 import BookingSummary from "../components/BookingSummary";
 import AgentBubble from "../components/AgentBubble";
@@ -12,21 +12,16 @@ const textToNumber = (text) => {
   const digitMatch = text.match(/\d+/);
   if (digitMatch) return parseInt(digitMatch[0]);
   const words = text.toLowerCase().split(/\s+/);
-  for (const word of words) {
-    if (numberMap[word]) return numberMap[word];
-  }
+  for (const word of words) if (numberMap[word]) return numberMap[word];
   return null;
 };
 
-// Converts "8 PM" or "8" or "8:00" to "8:00 PM"
 const normalizeTime = (text) => {
   const match = text.match(/(\d+)(?::(\d+))?\s*(am|pm)?/i);
   if (!match) return text;
   let hour = match[1];
   let minutes = match[2] || "00";
   let ampm = match[3] ? match[3].toUpperCase() : "";
-
-  // Intelligent guessing for dinner/lunch hours if AM/PM is missing
   if (!ampm) {
     const h = parseInt(hour);
     ampm = (h >= 1 && h <= 6) || (h >= 7 && h <= 11) ? "PM" : "AM";
@@ -44,140 +39,128 @@ const speak = (text) => {
 };
 
 function Home() {
-  const initialBookingData = {
-    numberOfGuests: 0,
-    bookingDate: null,
-    bookingTime: "",
-    cuisinePreference: "",
-    specialRequests: "",
-    seatingPreference: "",
-  };
-
+  const initialData = { numberOfGuests: 0, bookingDate: null, bookingTime: "", customerEmail: "", cuisinePreference: "", specialRequests: "", seatingPreference: "" };
   const [step, setStep] = useState(null);
   const [assistantActivated, setAssistantActivated] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [agentMessage, setAgentMessage] = useState("");
-  const [bookingData, setBookingData] = useState(initialBookingData);
+  const [bookingData, setBookingData] = useState(initialData);
   const [isLoading, setIsLoading] = useState(false);
   const [availableSlots, setAvailableSlots] = useState([]);
+  const [emailInput, setEmailInput] = useState("");
 
   const handleReset = () => {
-    setBookingData(initialBookingData);
+    setBookingData(initialData);
     setAssistantActivated(false);
     setIsSuccess(false);
     setStep(null);
-    setAvailableSlots([]);
+    setEmailInput("");
+    window.speechSynthesis.cancel();
   };
 
   const handleActivateAssistant = () => {
-    setIsSuccess(false);
     setAssistantActivated(true);
-    const greeting = "Welcome to VocoDine! How can I help you today?";
-    setAgentMessage(greeting);
-    setStep(-1); 
-    setTimeout(() => speak(greeting), 300);
+    const welcome = "Welcome to VocoDine! I'm your digital assistant. How can I help you today?";
+    setAgentMessage(welcome);
+    setStep(-1);
+    setTimeout(() => speak(welcome), 300);
   };
 
   const handleUserMessage = async (message) => {
     if (!message.trim()) return;
     const input = message.toLowerCase();
 
+    // INTENT
     if (step === -1) {
-      const isBooking = input.includes("book") || input.includes("reservation") || input.includes("table");
-      if (isBooking) {
-        const resp = "I'd be happy to help! How many guests for the reservation?";
-        setAgentMessage(resp); speak(resp); setStep(0);
+      if (input.includes("book") || input.includes("reservation") || input.includes("table")) {
+        const r = "I'd be happy to help you with a reservation! First, how many guests will be joining us?";
+        setAgentMessage(r); speak(r); setStep(0);
       } else {
-        const resp = "I specialize in bookings. Would you like to reserve a table?";
-        setAgentMessage(resp); speak(resp);
+        const r = "I am a booking specialist for VocoDine. Would you like to reserve a table?";
+        setAgentMessage(r); speak(r);
       }
     } 
-
+    // GUESTS
     else if (step === 0) {
       const count = textToNumber(input);
-      if (!count) { speak("How many guests for the booking?"); return; }
+      if (!count) { speak("I'm sorry, I didn't quite catch that. How many guests for the booking?"); return; }
       setBookingData(prev => ({ ...prev, numberOfGuests: count }));
-      const resp = `Got it, ${count} guests. For what date?`;
-      setAgentMessage(resp); speak(resp); setStep(1);
+      const r = `Got it, ${count} guests. And for what date should I book the table?`;
+      setAgentMessage(r); speak(r); setStep(1);
     }
-
+    // DATE & AVAILABILITY
     else if (step === 1) {
       const parsed = parseDate(input);
-      if (!parsed) { speak("Sorry, what date was that?"); return; }
-      
+      if (!parsed) { speak("I'm sorry, I didn't recognize that date. What date was that?"); return; }
       const dateStr = parsed.toISOString().split("T")[0];
       setIsLoading(true);
       try {
-        const [weather, slots] = await Promise.all([
-          getWeatherForDate(dateStr),
-          getAvailableSlots(dateStr)
-        ]);
+        const [weather, slots] = await Promise.all([getWeatherForDate(dateStr), getAvailableSlots(dateStr)]);
         setIsLoading(false);
-
         if (slots.length === 0) {
-          const msg = "We are fully booked that day. Could we try another date?";
-          setAgentMessage(msg); speak(msg); return;
+          const m = "I've checked our calendar, and we are fully booked for that day. Could we try another date?";
+          setAgentMessage(m); speak(m); return;
         }
-
         setAvailableSlots(slots);
         setBookingData(prev => ({ ...prev, bookingDate: parsed }));
         const friendlyDate = parsed.toDateString();
-        let advice = weather.condition.toLowerCase().includes("rain")
-          ? `It might rain on ${friendlyDate}. I'd recommend indoor seating.`
-          : `Weather looks great for ${friendlyDate}! Prefer indoor or outdoor?`;
-        
+        let advice = weather.condition.toLowerCase().includes("rain") 
+          ? `It might rain on ${friendlyDate}. I'd recommend indoor seating. Would you prefer indoor or outdoor?` 
+          : `Weather looks great for ${friendlyDate}! Would you prefer indoor or outdoor seating?`;
         setAgentMessage(advice); speak(advice); setStep(2);
-      } catch (e) {
-        setIsLoading(false); speak("Error checking availability. Try the date again?");
-      }
+      } catch (e) { setIsLoading(false); speak("I had trouble checking our schedule. Could you repeat the date?"); }
     }
-
+    // SEATING
     else if (step === 2) {
       const choice = input.includes("outdoor") ? "outdoor" : "indoor";
       setBookingData(prev => ({ ...prev, seatingPreference: choice }));
-      const slotsMsg = `Excellent. Available times are: ${availableSlots.join(", ")}. What time works?`;
-      setAgentMessage(slotsMsg); speak(slotsMsg); setStep(3);
+      const msg = `Excellent. We have the following times available: ${availableSlots.join(", ")}. What time works best for you?`;
+      setAgentMessage(msg); speak(msg); setStep(3);
     }
-
+    // TIME
     else if (step === 3) {
-      const normalized = normalizeTime(input);
-      if (!availableSlots.includes(normalized)) {
-        const msg = `Sorry, ${normalized} is not available. Please pick from: ${availableSlots.join(", ")}`;
-        setAgentMessage(msg); speak(msg); return;
+      const norm = normalizeTime(input);
+      if (!availableSlots.includes(norm)) { 
+        const m = `I'm sorry, ${norm} is not available. Please choose from: ${availableSlots.join(", ")}`;
+        setAgentMessage(m); speak(m); return; 
       }
-
-      setBookingData(prev => ({ ...prev, bookingTime: normalized }));
-      const resp = "Which cuisine do you prefer?";
-      setAgentMessage(resp); speak(resp); setStep(4);
+      setBookingData(prev => ({ ...prev, bookingTime: norm }));
+      const r = "Perfect. Which cuisine do you usually prefer for your meals?";
+      setAgentMessage(r); speak(r); setStep(4);
     }
-
+    // CUISINE & EMAIL
     else if (step === 4) {
       setBookingData(prev => ({ ...prev, cuisinePreference: message }));
-      const resp = "Any special requests?";
-      setAgentMessage(resp); speak(resp); setStep(5);
+      const r = "Almost done! Please type your email address below if you'd like a confirmation receipt, or simply click skip.";
+      setAgentMessage(r); speak(r); setStep(5);
     }
-
+    // EMAIL
     else if (step === 5) {
-      setBookingData(prev => ({ ...prev, specialRequests: message }));
-      const resp = "Please check the summary and say yes to confirm!";
-      setAgentMessage(resp); speak(resp); setStep(6);
+      const isSkip = input === "skip";
+      setBookingData(prev => ({ ...prev, customerEmail: isSkip ? "" : message }));
+      const r = "Understood. Are there any special requests or dietary requirements we should know about?";
+      setAgentMessage(r); speak(r); setStep(6);
     }
-
+    // SPECIAL REQUESTS
     else if (step === 6) {
+      setBookingData(prev => ({ ...prev, specialRequests: message }));
+      const r = "Excellent. Please take a moment to review your booking summary. If everything is correct, please say yes to confirm!";
+      setAgentMessage(r); speak(r); setStep(7);
+    }
+    // CONFIRM
+    else if (step === 7) {
       if (input.includes("yes") || input.includes("confirm")) {
         setIsLoading(true);
         try {
           await createBooking(bookingData);
-          speak("Confirmed! We've reserved your table. Thank you!");
+          speak("Great news! Your reservation at VocoDine is confirmed. We look forward to seeing you!");
           setIsSuccess(true); setAssistantActivated(false);
-        } catch (e) {
-          const errorMsg = e.response?.data?.message || "Error saving booking.";
-          speak(errorMsg);
+        } catch (e) { 
+          const err = e.response?.data?.message || "I'm sorry, I had trouble saving your booking.";
+          setAgentMessage(err); speak(err); 
         }
         setIsLoading(false);
-      } else {
-        speak("No problem!, I have cancelled your request. Let me know if you would like to try again."); handleReset();
-      }
+      } else { speak("No problem, I've cancelled the reservation."); handleReset(); }
     }
   };
 
@@ -187,22 +170,36 @@ function Home() {
       {!assistantActivated && !isSuccess ? (
         <button onClick={handleActivateAssistant} className="btn-primary">Start New Booking</button>
       ) : isSuccess ? (
-        <div className="assistant-card" style={{ borderTop: "5px solid #2ecc71" }}>
+        <div className="assistant-card success" style={{ borderTop: "5px solid #2ecc71", padding: "40px", textAlign: "center" }}>
           <h2>✓ Booking Confirmed!</h2>
-          <button onClick={handleReset} className="btn-primary">New Booking</button>
+          <p>We've sent the details to your email.</p>
+          <button onClick={handleReset} className="btn-primary" style={{ marginTop: "20px" }}>Return Home</button>
         </div>
       ) : (
         <div className="assistant-card">
           <AgentBubble message={agentMessage} />
-          {isLoading ? (
-            <LoadingIndicator />
-          ) : (
+          
+          {step === 5 && (
+            <div className="email-input-container" style={{ margin: "20px 0", background: "#f9f9f9", padding: "15px", borderRadius: "8px" }}>
+              <input 
+                type="email" placeholder="Enter your email address" value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)} 
+                style={{ width: "100%", padding: "12px", borderRadius: "5px", border: "1px solid #ccc", marginBottom: "10px" }}
+              />
+              <div style={{ display: "flex", gap: "10px" }}>
+                <button onClick={() => handleUserMessage(emailInput)} className="btn-primary" style={{ flex: 1 }} disabled={!emailInput.includes("@")}>Send Confirmation</button>
+                <button onClick={() => handleUserMessage("skip")} className="btn-reset" style={{ flex: 1 }}>Skip Email</button>
+              </div>
+            </div>
+          )}
+
+          {isLoading ? <LoadingIndicator /> : (
             <>
-              {step === 6 && <BookingSummary data={bookingData} />}
-              <VoiceAssistant onUserMessage={handleUserMessage} />
+              {step !== 5 && <VoiceAssistant onUserMessage={handleUserMessage} />}
+              {step === 7 && <BookingSummary data={bookingData} />}
             </>
           )}
-          <button onClick={handleReset} className="btn-reset">Cancel</button>
+          <button onClick={handleReset} className="btn-reset" style={{ marginTop: "15px", opacity: 0.6 }}>Cancel Booking</button>
         </div>
       )}
     </div>

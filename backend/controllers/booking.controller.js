@@ -3,95 +3,104 @@
 // Integrates weather API to suggest indoor/outdoor seating
 import { v4 as uuidv4 } from "uuid";
 import { getWeatherForDate } from "../config/weather.js";
+import nodemailer from "nodemailer";
 import Booking from "../models/booking.model.js";
+
+
+let transporter;
+
+const initEmail = async () => {
+  try {
+    let testAccount = await nodemailer.createTestAccount();
+    transporter = nodemailer.createTransport({
+      host: "smtp.ethereal.email",
+      port: 587,
+      secure: false, 
+      auth: { user: testAccount.user, pass: testAccount.pass },
+    });
+    console.log("✅ Ethereal Mail Server Ready");
+  } catch (err) {
+    console.error("❌ Ethereal Init Error:", err.message);
+  }
+};
+
+initEmail();
+
+const sendConfirmationEmail = async (booking) => {
+  if (!transporter) return;
+
+  const mailOptions = {
+    from: '"VocoDine Restaurant" <reservations@vocodine.com>',
+    to: booking.customerEmail,
+    subject: "Reservation Confirmed! ✔",
+    html: `
+      <div style="font-family: sans-serif; padding: 20px; border: 1px solid #ddd; border-radius: 10px;">
+        <h2>Booking Confirmed!</h2>
+        <p>Your table is reserved for <strong>${booking.numberOfGuests} guests</strong>.</p>
+        <p><strong>Date:</strong> ${new Date(booking.bookingDate).toDateString()}</p>
+        <p><strong>Time:</strong> ${booking.bookingTime}</p>
+        <p>See you soon!</p>
+      </div>
+    `
+  };
+
+  try {
+    const info = await transporter.sendMail(mailOptions);
+    console.log("--------------------------------------------------");
+    console.log("📧 SUCCESS: Email sent to " + booking.customerEmail);
+    console.log("🔗 PREVIEW URL: %s", nodemailer.getTestMessageUrl(info));
+    console.log("--------------------------------------------------");
+  } catch (error) {
+    console.error("❌ Email Send Error:", error.message);
+  }
+};
 
 /**
  * Create a new booking
  * POST /api/bookings
  */
-// export const createBooking = async (req, res) => {
-//   try {
-//     const {
-//       customerName,
-//       numberOfGuests,
-//       bookingDate,
-//       bookingTime,
-//       cuisinePreference,
-//       specialRequests,
-//       seatingPreference // Collected via user voice choice
-//     } = req.body;
-
-//     // Optional: Log weather one last time for the DB record
-//     const weather = await getWeatherForDate(bookingDate, "Mumbai");
-
-//     const newBooking = new Booking({
-//       bookingId: uuidv4(),
-//       customerName: customerName || "Guest",
-//       numberOfGuests,
-//       bookingDate,
-//       bookingTime,
-//       cuisinePreference,
-//       specialRequests,
-//       weatherInfo: weather,
-//       seatingPreference, 
-//       status: "confirmed",
-//     });
-
-//     const saved = await newBooking.save();
-//     res.status(201).json(saved);
-//   } catch (error) {
-//     console.error("Database Save Error:", error.message);
-//     res.status(500).json({ message: "Server error saving booking" });
-//   }
-// };
-
 export const createBooking = async (req, res) => {
   try {
-    const {
-      customerName,
-      numberOfGuests,
-      bookingDate,
-      bookingTime,
-      cuisinePreference,
-      specialRequests,
-      seatingPreference
-    } = req.body;
+    const { customerEmail, bookingDate, bookingTime, numberOfGuests, ...otherData } = req.body;
 
-    // Robust Date-Time Check
     const targetDate = new Date(bookingDate);
     targetDate.setHours(0, 0, 0, 0);
 
-    const existingBooking = await Booking.findOne({ 
+    const exists = await Booking.findOne({ 
       bookingDate: targetDate, 
-      bookingTime: bookingTime.trim(), // Match exact string like "8:00 PM"
+      bookingTime: bookingTime.trim(), 
       status: "confirmed" 
     });
 
-    if (existingBooking) {
-      return res.status(400).json({ 
-        message: `Sorry, ${bookingTime} is already booked for this date.` 
-      });
+    if (exists) {
+      return res.status(400).json({ message: "This slot is already taken." });
     }
 
     const weather = await getWeatherForDate(bookingDate, "Mumbai");
 
     const newBooking = new Booking({
       bookingId: uuidv4(),
-      customerName: customerName || "Guest",
+      customerName: "Guest",
+      customerEmail: customerEmail, // Now the schema will accept this!
       numberOfGuests,
       bookingDate: targetDate,
       bookingTime: bookingTime.trim(),
-      cuisinePreference,
-      specialRequests,
       weatherInfo: weather,
-      seatingPreference, 
       status: "confirmed",
+      ...otherData
     });
 
     const saved = await newBooking.save();
+    console.log("💾 Saved to DB with Email:", saved.customerEmail);
+
+    if (saved.customerEmail && saved.customerEmail.includes("@")) {
+      await sendConfirmationEmail(saved);
+    }
+
     res.status(201).json(saved);
   } catch (error) {
-    res.status(500).json({ message: "Server error saving booking" });
+    console.error("❌ Controller Error:", error.message);
+    res.status(500).json({ message: "Server error" });
   }
 };
 

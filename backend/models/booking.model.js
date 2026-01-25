@@ -12,6 +12,11 @@ const bookingSchema = new mongoose.Schema(
             required: true,
             trim: true,
         },
+        customerEmail: {
+            type: String,
+            trim: true,
+            lowercase: true,
+        },
         numberOfGuests: {
             type: Number,
             required: true,
