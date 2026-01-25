@@ -33,4 +33,12 @@ This project demonstrates voice interaction, backend integration, real-world API
 - If the weather is clear, it suggests outdoor seating.
 - Weather suggestions are spoken to the user as part of the conversation.
 
+### 💾 Booking Management
+- Bookings are stored in MongoDB.
+- REST APIs support:
+  - Create booking
+  - Get all bookings
+  - Get booking by ID
+  - Cancel booking
+
 ---
