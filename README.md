@@ -244,3 +244,11 @@ When building VocoDine, I wanted the app to be **easy to use** and the **code ea
 - **MongoDB + Mongoose**: flexible and easy to work with for storing bookings.
 
 ---
+
+## ⚠️ Limitations
+
+- Voice recognition depends on browser support and microphone permissions.
+- Weather forecasts are limited to the next 5 days due to API restrictions.
+- Speech accuracy may vary with background noise or accents.
+
+---
