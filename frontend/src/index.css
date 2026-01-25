@@ -11,3 +11,95 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* General Layout */
+.app-container {
+  text-align: center;
+  margin-top: 40px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #2c3e50;
+}
+
+.assistant-card {
+  background: white;
+  padding: 30px;
+  display: inline-block;
+  border-radius: 20px;
+  width: 90%;
+  max-width: 450px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  border: 1px solid #eee;
+}
+
+.agent-bubble {
+  margin-bottom: 20px;
+  min-height: 60px;
+  background-color: #ebf5fb;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+/* Table Styling */
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fdfefe;
+  margin-bottom: 20px;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.summary-table tr {
+  border-bottom: 1px solid #eee;
+}
+
+.summary-table td {
+  padding: 8px;
+}
+
+.label {
+  font-weight: bold;
+}
+
+/* Buttons */
+.btn-primary {
+  padding: 15px 40px;
+  font-size: 1.1rem;
+  border-radius: 30px;
+  cursor: pointer;
+  border: none;
+  background-color: #3498db;
+  color: white;
+}
+
+.btn-talk {
+  padding: 12px 30px;
+  cursor: pointer;
+  border-radius: 50px;
+  background-color: #2ecc71;
+  color: white;
+  border: none;
+  font-weight: bold;
+}
+
+.btn-reset {
+  margin-top: 25px;
+  padding: 8px 15px;
+  background: transparent;
+  border: 1px solid #e74c3c;
+  color: #e74c3c;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+/* Status Indicators */
+.status-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.status-listening { background-color: #e74c3c; }
+.status-off { background-color: #bdc3c7; }

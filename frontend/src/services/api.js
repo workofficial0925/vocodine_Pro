@@ -39,3 +39,12 @@ export const deleteBooking = async (bookingId) => {
     const response = await API.delete(`/bookings/${bookingId}`);
     return response.data;
 };
+
+export const getWeatherForDate = async (date, location = "Mumbai") => {
+    try {
+        const res = await API.get(`/weather?date=${date}&location=${location}`);
+        return res.data;
+    } catch (err) {
+        return { advice: "I couldn't get the weather, but indoor seating is available." };
+    }
+};

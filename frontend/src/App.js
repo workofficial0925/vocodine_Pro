@@ -1,16 +1,9 @@
-import './App.css';
-import VoiceAssistant from './components/VoiceAssistant';
+import Home from "./pages/Home";
 
 function App() {
-
-  const handleUserMessage = (message) => {
-    console.log("User said:", message);
-  }
-
   return (
-    <div style={{ padding: "24px" }}>
-      <h1>Restaurant Booking Voice Agent</h1>
-      <VoiceAssistant onUserMessage={handleUserMessage} />
+    <div className="App">
+      <Home />
     </div>
   );
 }

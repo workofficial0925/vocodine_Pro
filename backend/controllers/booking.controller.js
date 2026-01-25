@@ -18,48 +18,30 @@ export const createBooking = async (req, res) => {
       bookingTime,
       cuisinePreference,
       specialRequests,
-      city,
-      countryCode,
+      seatingPreference // Collected via user voice choice
     } = req.body;
 
-    if (!customerName || !numberOfGuests || !bookingDate || !bookingTime) {
-      return res
-        .status(400)
-        .json({ message: "Missing required booking fields" });
-    }
-
-    // Generate unique booking ID
-    const bookingId = uuidv4();
-
-    // Fetch weather for booking date
-    const weatherInfo = await getWeatherForDate(bookingDate, city, countryCode);
-
-    // Seating preference based on weather
-    let seatingPreference = "indoor";
-
-    if (weatherInfo.condition.toLowerCase().includes("clear")) {
-      seatingPreference = "outdoor";
-    }
+    // Optional: Log weather one last time for the DB record
+    const weather = await getWeatherForDate(bookingDate, "Mumbai");
 
     const newBooking = new Booking({
-      bookingId,
-      customerName,
+      bookingId: uuidv4(),
+      customerName: customerName || "Guest",
       numberOfGuests,
       bookingDate,
       bookingTime,
       cuisinePreference,
       specialRequests,
-      weatherInfo,
-      seatingPreference,
+      weatherInfo: weather,
+      seatingPreference, 
       status: "confirmed",
     });
 
-    const savedBooking = await newBooking.save();
-
-    res.status(201).json(savedBooking);
+    const saved = await newBooking.save();
+    res.status(201).json(saved);
   } catch (error) {
-    console.error("Error creating booking:", error.message);
-    res.status(500).json({ message: "Server error creating booking" });
+    console.error("Database Save Error:", error.message);
+    res.status(500).json({ message: "Server error saving booking" });
   }
 };
 
@@ -114,5 +96,16 @@ export const deleteBooking = async (req, res) => {
   } catch (error) {
     console.error("Error deleting booking: ", error.message);
     res.status(500).json({ message: "Server error deleting booking" });
+  }
+};
+
+
+export const fetchWeather = async (req, res) => {
+  try {
+    const { date, location } = req.query;
+    const data = await getWeatherForDate(date, location);
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
