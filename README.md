@@ -287,3 +287,9 @@ This project demonstrates my ability to:
   Connecting to the restaurant's POS system to check dish availability during the voice call.
 
 ---
+
+## 📄 License
+
+This project is licensed under the **MIT License**. See the LICENSE file for more info.
+
+---
