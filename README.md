@@ -253,3 +253,15 @@ When building VocoDine, I wanted the app to be **easy to use** and the **code ea
 - Speech accuracy may vary with background noise or accents.
 
 ---
+
+## 🏁 Conclusion
+
+Building VocoDine was a great way to connect different parts of the **MERN stack** while integrating modern voice and API technologies. I focused on making the voice assistant feel helpful and intuitive, using real weather data to guide the user’s booking choices.
+
+This project demonstrates my ability to:
+
+- Build a full-stack MERN application from scratch.
+- Work with real-time voice input/output and external APIs.
+- Write clear and maintainable code for a practical use case, such as a voice-based restaurant booking system.
+
+---
