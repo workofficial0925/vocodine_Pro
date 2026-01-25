@@ -3,7 +3,7 @@ import VoiceAssistant from "../components/VoiceAssistant";
 import BookingSummary from "../components/BookingSummary";
 import AgentBubble from "../components/AgentBubble";
 import LoadingIndicator from "../components/LoadingIndicator";
-import { createBooking, getWeatherForDate } from "../services/api";
+import { createBooking, getWeatherForDate, getAvailableSlots } from "../services/api";
 import { parseDate } from "chrono-node";
 
 // --- Helpers ---
@@ -16,6 +16,22 @@ const textToNumber = (text) => {
     if (numberMap[word]) return numberMap[word];
   }
   return null;
+};
+
+// Converts "8 PM" or "8" or "8:00" to "8:00 PM"
+const normalizeTime = (text) => {
+  const match = text.match(/(\d+)(?::(\d+))?\s*(am|pm)?/i);
+  if (!match) return text;
+  let hour = match[1];
+  let minutes = match[2] || "00";
+  let ampm = match[3] ? match[3].toUpperCase() : "";
+
+  // Intelligent guessing for dinner/lunch hours if AM/PM is missing
+  if (!ampm) {
+    const h = parseInt(hour);
+    ampm = (h >= 1 && h <= 6) || (h >= 7 && h <= 11) ? "PM" : "AM";
+  }
+  return `${hour}:${minutes} ${ampm}`;
 };
 
 const speak = (text) => {
@@ -43,12 +59,14 @@ function Home() {
   const [agentMessage, setAgentMessage] = useState("");
   const [bookingData, setBookingData] = useState(initialBookingData);
   const [isLoading, setIsLoading] = useState(false);
+  const [availableSlots, setAvailableSlots] = useState([]);
 
   const handleReset = () => {
     setBookingData(initialBookingData);
     setAssistantActivated(false);
     setIsSuccess(false);
     setStep(null);
+    setAvailableSlots([]);
   };
 
   const handleActivateAssistant = () => {
@@ -64,110 +82,101 @@ function Home() {
     if (!message.trim()) return;
     const input = message.toLowerCase();
 
-    // STEP -1: Detect Booking Intent
     if (step === -1) {
       const isBooking = input.includes("book") || input.includes("reservation") || input.includes("table");
       if (isBooking) {
         const resp = "I'd be happy to help! How many guests for the reservation?";
-        setAgentMessage(resp);
-        speak(resp);
-        setStep(0);
+        setAgentMessage(resp); speak(resp); setStep(0);
       } else {
         const resp = "I specialize in bookings. Would you like to reserve a table?";
-        setAgentMessage(resp);
-        speak(resp);
+        setAgentMessage(resp); speak(resp);
       }
     } 
 
-    // STEP 0: Guests
     else if (step === 0) {
       const count = textToNumber(input);
-      if (!count) {
-        speak("How many guests for the booking?");
-        return;
-      }
+      if (!count) { speak("How many guests for the booking?"); return; }
       setBookingData(prev => ({ ...prev, numberOfGuests: count }));
       const resp = `Got it, ${count} guests. For what date?`;
-      setAgentMessage(resp);
-      speak(resp);
-      setStep(1);
+      setAgentMessage(resp); speak(resp); setStep(1);
     }
 
-    // STEP 1: Date & Weather
     else if (step === 1) {
       const parsed = parseDate(input);
-      if (!parsed) {
-        speak("Sorry, what date was that?");
-        return;
-      }
-      setIsLoading(true);
-      const weather = await getWeatherForDate(parsed.toISOString().split("T")[0]);
-      setIsLoading(false);
-
-      setBookingData(prev => ({ ...prev, bookingDate: parsed }));
-      const friendlyDate = parsed.toDateString();
-      let advice = weather.condition.toLowerCase().includes("rain")
-        ? `It might rain on ${friendlyDate}. I'd recommend indoor seating.`
-        : `Weather looks great for ${friendlyDate}! Prefer indoor or outdoor?`;
+      if (!parsed) { speak("Sorry, what date was that?"); return; }
       
-      setAgentMessage(advice);
-      speak(advice);
-      setStep(2);
+      const dateStr = parsed.toISOString().split("T")[0];
+      setIsLoading(true);
+      try {
+        const [weather, slots] = await Promise.all([
+          getWeatherForDate(dateStr),
+          getAvailableSlots(dateStr)
+        ]);
+        setIsLoading(false);
+
+        if (slots.length === 0) {
+          const msg = "We are fully booked that day. Could we try another date?";
+          setAgentMessage(msg); speak(msg); return;
+        }
+
+        setAvailableSlots(slots);
+        setBookingData(prev => ({ ...prev, bookingDate: parsed }));
+        const friendlyDate = parsed.toDateString();
+        let advice = weather.condition.toLowerCase().includes("rain")
+          ? `It might rain on ${friendlyDate}. I'd recommend indoor seating.`
+          : `Weather looks great for ${friendlyDate}! Prefer indoor or outdoor?`;
+        
+        setAgentMessage(advice); speak(advice); setStep(2);
+      } catch (e) {
+        setIsLoading(false); speak("Error checking availability. Try the date again?");
+      }
     }
 
-    // STEP 2: Seating
     else if (step === 2) {
       const choice = input.includes("outdoor") ? "outdoor" : "indoor";
       setBookingData(prev => ({ ...prev, seatingPreference: choice }));
-      const resp = "Excellent. What time?";
-      setAgentMessage(resp);
-      speak(resp);
-      setStep(3);
+      const slotsMsg = `Excellent. Available times are: ${availableSlots.join(", ")}. What time works?`;
+      setAgentMessage(slotsMsg); speak(slotsMsg); setStep(3);
     }
 
-    // STEP 3: Time
     else if (step === 3) {
-      setBookingData(prev => ({ ...prev, bookingTime: message }));
+      const normalized = normalizeTime(input);
+      if (!availableSlots.includes(normalized)) {
+        const msg = `Sorry, ${normalized} is not available. Please pick from: ${availableSlots.join(", ")}`;
+        setAgentMessage(msg); speak(msg); return;
+      }
+
+      setBookingData(prev => ({ ...prev, bookingTime: normalized }));
       const resp = "Which cuisine do you prefer?";
-      setAgentMessage(resp);
-      speak(resp);
-      setStep(4);
+      setAgentMessage(resp); speak(resp); setStep(4);
     }
 
-    // STEP 4: Cuisine
     else if (step === 4) {
       setBookingData(prev => ({ ...prev, cuisinePreference: message }));
       const resp = "Any special requests?";
-      setAgentMessage(resp);
-      speak(resp);
-      setStep(5);
+      setAgentMessage(resp); speak(resp); setStep(5);
     }
 
-    // STEP 5: Final Confirmation Check
     else if (step === 5) {
       setBookingData(prev => ({ ...prev, specialRequests: message }));
       const resp = "Please check the summary and say yes to confirm!";
-      setAgentMessage(resp);
-      speak(resp);
-      setStep(6);
+      setAgentMessage(resp); speak(resp); setStep(6);
     }
 
-    // STEP 6: Execute Booking
     else if (step === 6) {
       if (input.includes("yes") || input.includes("confirm")) {
         setIsLoading(true);
         try {
           await createBooking(bookingData);
           speak("Confirmed! We've reserved your table. Thank you!");
-          setIsSuccess(true);
-          setAssistantActivated(false);
+          setIsSuccess(true); setAssistantActivated(false);
         } catch (e) {
-          speak("Sorry, I had trouble saving the booking.");
+          const errorMsg = e.response?.data?.message || "Error saving booking.";
+          speak(errorMsg);
         }
         setIsLoading(false);
       } else {
-        speak("No problem, booking cancelled.");
-        handleReset();
+        speak("No problem!, I have cancelled your request. Let me know if you would like to try again."); handleReset();
       }
     }
   };

@@ -48,3 +48,13 @@ export const getWeatherForDate = async (date, location = "Mumbai") => {
         return { advice: "I couldn't get the weather, but indoor seating is available." };
     }
 };
+
+export const getAvailableSlots = async (date) => {
+    try {
+        const response = await API.get(`/bookings/available-slots?date=${date}`);
+        return response.data;
+    } catch (err) {
+        console.error("Error fetching slots", err);
+        return [];
+    }
+};

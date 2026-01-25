@@ -9,6 +9,42 @@ import Booking from "../models/booking.model.js";
  * Create a new booking
  * POST /api/bookings
  */
+// export const createBooking = async (req, res) => {
+//   try {
+//     const {
+//       customerName,
+//       numberOfGuests,
+//       bookingDate,
+//       bookingTime,
+//       cuisinePreference,
+//       specialRequests,
+//       seatingPreference // Collected via user voice choice
+//     } = req.body;
+
+//     // Optional: Log weather one last time for the DB record
+//     const weather = await getWeatherForDate(bookingDate, "Mumbai");
+
+//     const newBooking = new Booking({
+//       bookingId: uuidv4(),
+//       customerName: customerName || "Guest",
+//       numberOfGuests,
+//       bookingDate,
+//       bookingTime,
+//       cuisinePreference,
+//       specialRequests,
+//       weatherInfo: weather,
+//       seatingPreference, 
+//       status: "confirmed",
+//     });
+
+//     const saved = await newBooking.save();
+//     res.status(201).json(saved);
+//   } catch (error) {
+//     console.error("Database Save Error:", error.message);
+//     res.status(500).json({ message: "Server error saving booking" });
+//   }
+// };
+
 export const createBooking = async (req, res) => {
   try {
     const {
@@ -18,18 +54,33 @@ export const createBooking = async (req, res) => {
       bookingTime,
       cuisinePreference,
       specialRequests,
-      seatingPreference // Collected via user voice choice
+      seatingPreference
     } = req.body;
 
-    // Optional: Log weather one last time for the DB record
+    // Robust Date-Time Check
+    const targetDate = new Date(bookingDate);
+    targetDate.setHours(0, 0, 0, 0);
+
+    const existingBooking = await Booking.findOne({ 
+      bookingDate: targetDate, 
+      bookingTime: bookingTime.trim(), // Match exact string like "8:00 PM"
+      status: "confirmed" 
+    });
+
+    if (existingBooking) {
+      return res.status(400).json({ 
+        message: `Sorry, ${bookingTime} is already booked for this date.` 
+      });
+    }
+
     const weather = await getWeatherForDate(bookingDate, "Mumbai");
 
     const newBooking = new Booking({
       bookingId: uuidv4(),
       customerName: customerName || "Guest",
       numberOfGuests,
-      bookingDate,
-      bookingTime,
+      bookingDate: targetDate,
+      bookingTime: bookingTime.trim(),
       cuisinePreference,
       specialRequests,
       weatherInfo: weather,
@@ -40,8 +91,29 @@ export const createBooking = async (req, res) => {
     const saved = await newBooking.save();
     res.status(201).json(saved);
   } catch (error) {
-    console.error("Database Save Error:", error.message);
     res.status(500).json({ message: "Server error saving booking" });
+  }
+};
+
+export const getAvailableSlots = async (req, res) => {
+  try {
+    const { date } = req.query;
+    const allSlots = ["12:00 PM", "1:00 PM", "2:00 PM", "7:00 PM", "8:00 PM", "9:00 PM", "10:00 PM"];
+    
+    const targetDate = new Date(date);
+    targetDate.setHours(0, 0, 0, 0);
+
+    const takenBookings = await Booking.find({ 
+      bookingDate: targetDate,
+      status: "confirmed" 
+    }).select("bookingTime");
+
+    const takenSlots = takenBookings.map(b => b.bookingTime);
+    const availableSlots = allSlots.filter(slot => !takenSlots.includes(slot));
+
+    res.status(200).json(availableSlots);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching slots" });
   }
 };
 
