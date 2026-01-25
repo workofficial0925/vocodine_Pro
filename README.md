@@ -18,24 +18,25 @@ This project demonstrates voice interaction, backend integration, real-world API
 
 ## ✨ Features
 
-### 🎙️ Voice-Based Conversation
-- Uses the Web Speech API for speech-to-text.
-- Uses browser Text-to-Speech for assistant responses.
-- Users can speak naturally (e.g., “Table for two tomorrow evening”).
+### 🎙️ Voice Interaction Logic
+- **Speech-to-Text (Input):** Uses the Web Speech API to transcribe user voice into real-time text data.
+- **Text-to-Speech (Output):** Uses the browser’s SpeechSynthesis interface to generate the Agent’s verbal responses.
+- **Natural Language Input:** Users can speak naturally (e.g., "Table for two tomorrow evening") instead of using rigid commands.
+
 
 ### 🗓️ Smart Date & Number Handling
 - Converts spoken dates like “tomorrow” or “next Monday” into real dates using chrono-node.
 - Converts spoken numbers like “two guests” into numeric values before saving.
 
 ### 🌦️ Weather-Aware Seating Suggestions
-- Fetches real weather data from OpenWeatherMap.
+- **Fetches** real weather data from **OpenWeatherMap**.
 - If rain is expected, the assistant suggests indoor seating.
 - If the weather is clear, it suggests outdoor seating.
 - Weather suggestions are spoken to the user as part of the conversation.
 
 ### 💾 Booking Management
 - Bookings are stored in MongoDB.
-- REST APIs support:
+- **REST APIs** support:
   - Create booking
   - Get all bookings
   - Get booking by ID
@@ -46,11 +47,11 @@ This project demonstrates voice interaction, backend integration, real-world API
 
 ### 📊 Admin Insights
 - View all bookings in one place.
-- Analytics for:
+- **Analytics** for:
   - Total Bookings
   - Popular cuisines
   - Peak booking hours
-- Export booking data to CSV.
+- **Export** booking data to **CSV**.
 
 ---
 
