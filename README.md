@@ -87,3 +87,24 @@ To get started with **VocoDine**, follow these steps:
    git clone https://github.com/sandeepmukku12/vocodine.git
    cd vocodine
    ```
+
+### 2. Backend Setup
+   
+   Navigate to the `backend` directory and install dependencies:
+
+   ```bash
+   cd backend
+   npm install
+   ```
+   Create a `.env` file in the `backend` directory:
+
+   ```env
+   PORT=5000
+   MONGODB_URI=your_mongodb_connection_string
+   OPEN_WEATHER_API_KEY=your_openweathermap_key
+   ```
+   Run the server:
+
+   ```bash
+   npm run dev
+   ```
