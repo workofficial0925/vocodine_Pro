@@ -265,3 +265,25 @@ This project demonstrates my ability to:
 - Write clear and maintainable code for a practical use case, such as a voice-based restaurant booking system.
 
 ---
+
+## 📈 Future Enhancements
+
+- 🤖 **Advanced NLP Integration**  
+  Moving beyond basic state management to use the OpenAI GPT API for more intelligent, free-flowing conversations.
+
+- 🗣️ **Smart Intent Handling**  
+  Improving the system's ability to handle complex variations in user input (e.g., "Book a table" vs. "Table for 2 tomorrow").
+
+- 🇮🇳 **Multi-language Support**  
+  Adding support for Hindi + English voice commands.
+
+- 🔀 **Code-Switching Capability**  
+  Allowing the AI to understand "Hinglish" (mixing Hindi and English) seamlessly during a single conversation.
+
+- 💬 **SMS & WhatsApp Confirmations**  
+  Integrating Twilio or WhatsApp APIs to send real-time booking receipts and location pins.
+
+- 🍱 **Live Menu Integration**  
+  Connecting to the restaurant's POS system to check dish availability during the voice call.
+
+---
