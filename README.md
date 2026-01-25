@@ -63,3 +63,8 @@ This project demonstrates voice interaction, backend integration, real-world API
 - Axios
 - Chart.js
 - CSS (for styling components and layout)
+
+### Backend ⚙️
+- Node.js
+- Express.js
+
