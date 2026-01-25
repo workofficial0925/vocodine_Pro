@@ -13,3 +13,14 @@ For admins, VocoDine provides a simple Admin Dashboard where they can view all b
 export the booking data to CSV for offline use.
 
 This project demonstrates voice interaction, backend integration, real-world API usage, and clean data handling, making it fully functional and assessment-ready.
+
+---
+
+## Features
+
+### 🎙️ Voice-Based Conversation
+- Uses the Web Speech API for speech-to-text.
+- Uses browser Text-to-Speech for assistant responses.
+- Users can speak naturally (e.g., “Table for two tomorrow evening”).
+
+---
