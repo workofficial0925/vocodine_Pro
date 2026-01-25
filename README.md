@@ -44,4 +44,12 @@ This project demonstrates voice interaction, backend integration, real-world API
 ### 📧 Booking Confirmation
 - Email confirmation sent using Nodemailer (test SMTP)
 
+### 📊 Admin Insights
+- View all bookings in one place.
+- Analytics for:
+  - Total Bookings
+  - Popular cuisines
+  - Peak booking hours
+- Export booking data to CSV.
+
 ---
