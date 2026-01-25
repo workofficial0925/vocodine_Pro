@@ -40,5 +40,8 @@ This project demonstrates voice interaction, backend integration, real-world API
   - Get all bookings
   - Get booking by ID
   - Cancel booking
+ 
+### 📧 Booking Confirmation
+- Email confirmation sent using Nodemailer (test SMTP)
 
 ---
