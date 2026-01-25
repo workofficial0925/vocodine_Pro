@@ -75,6 +75,12 @@ This project demonstrates voice interaction, backend integration, real-world API
 ### 🌐 External APIs 
 - OpenWeatherMap API
 
+### 🛠️ Tools
+
+- Git + GitHub
+- Postman (API testing)
+- npm
+
 ---
 
 ## 📦 Installation & Setup
@@ -137,5 +143,48 @@ To get started with **VocoDine**, follow these steps:
 - Allow microphone access
 - Speak naturally and follow the voice prompts
 - Confirm the booking at the end
+
+---
+
+## 🏗 App Structure
+
+```bash
+vocodine/
+│
+├── backend/                  # Server-side code
+│   ├── server.js             # Main Express server file, sets up routes and middleware
+│   ├── config/               # Configuration files
+│   │   ├── db.js             # MongoDB connection setup
+│   │   └── weather.js        # Fetches weather data from OpenWeatherMap API
+│   ├── models/               # Database schemas
+│   │   └── booking.model.js  # Booking schema for MongoDB
+│   ├── controllers/          # Functions handling API logic
+│   │   └── booking.controller.js # Create, read, delete bookings. Send confirmation mails using nodemailer
+│   ├── routes/               # API route definitions
+│   │   ├── weather.route.js  # Route for weather data (used by frontend)
+│   │   ├── index.js          # Aggregates all routes
+│   │   └── booking.route.js  # Routes for bookings (CRUD)
+│   ├── .env                  # Environment variables (API keys, DB URI)
+│   └── package.json          # Backend dependencies and scripts
+│
+├── frontend/                 # Client-side React app
+│   ├── public/               # Static files (HTML, images, favicon)
+│   └── src/
+│       ├── components/       # Reusable UI components
+│       │   ├── AgentBubble.js       # Displays assistant's messages
+│       │   ├── BookingSummary.js    # Shows booking summary before confirmation
+│       │   ├── LoadingIndicator.js  # Small Loading dynamic text while processing
+│       │   └── VoiceAssistant.js    # Handles speech recognition and microphone input
+│       ├── services/         # API calls to backend
+│       │   └── api.js        # Axios functions for bookings and weather
+│       ├── pages/            # Main pages of the app
+│       │   ├── AdminDashboard.js    # View all bookings and analytics
+│       │   └── Home.js              # Main voice booking page
+│       ├── App.js            # Main React app
+│       └── index.js          # ReactDOM render entry point
+│
+├── README.md                 # Approach, Project description, setup instructions, overview
+└── .gitignore                # Files/folders to ignore in Git
+```
 
 ---
