@@ -76,3 +76,14 @@ This project demonstrates voice interaction, backend integration, real-world API
 - OpenWeatherMap API
 
 ---
+
+## 📦 Installation & Setup
+
+To get started with **VocoDine**, follow these steps:
+
+### 1. Clone the repository
+
+   ```bash
+   git clone https://github.com/sandeepmukku12/vocodine.git
+   cd vocodine
+   ```
