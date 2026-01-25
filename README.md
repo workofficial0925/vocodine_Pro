@@ -16,6 +16,12 @@ This project demonstrates voice interaction, backend integration, real-world API
 
 ---
 
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+![Version](https://img.shields.io/badge/Version-1.0.0-blue.svg)
+![Author](https://img.shields.io/badge/Author-Sandeep%20Mukku-orange.svg)
+
+---
+
 ## ✨ Features
 
 ### 🎙️ Voice Interaction Logic
