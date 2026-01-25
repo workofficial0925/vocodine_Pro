@@ -56,7 +56,7 @@ This project demonstrates voice interaction, backend integration, real-world API
 
 ## Tech Stack
 
-### Frontend 💻
+### 💻 Frontend
 - React.js
 - Web Speech API
 - react-speech-recognition
@@ -64,15 +64,15 @@ This project demonstrates voice interaction, backend integration, real-world API
 - Chart.js
 - CSS (for styling components and layout)
 
-### Backend ⚙️
+### ⚙️ Backend
 - Node.js
 - Express.js
 
-### Database 🗄️
+### 🗄️ Database 
 - MongoDB Atlas
 - Mongoose
 
-### External APIs 🌐
+### 🌐 External APIs 
 - OpenWeatherMap API
 
 ---
@@ -124,6 +124,9 @@ To get started with **VocoDine**, follow these steps:
    npm start
    ```
 
+### ✅ Notes
 
+- After running the frontend, open your browser at [http://localhost:3000](http://localhost:3000) (React default) to access the app.  
+- Make sure the backend server is running before using the frontend.
 
 ---
