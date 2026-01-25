@@ -229,3 +229,7 @@ When building VocoDine, I wanted the app to be **easy to use** and the **code ea
 ### Keeping Data Clean
 - Voice inputs are normalized before saving: numbers, dates, and times are stored in consistent formats.
 - Ensures accurate records and avoids errors in the database.
+
+### Organized Code Structure
+- Backend logic is in **Controllers** and frontend API calls are in a single **Service file**.
+- This separation makes the code easier to maintain, debug, and extend in the future.
