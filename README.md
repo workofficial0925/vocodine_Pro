@@ -71,3 +71,8 @@ This project demonstrates voice interaction, backend integration, real-world API
 ### Database 🗄️
 - MongoDB Atlas
 - Mongoose
+
+### External APIs 🌐
+- OpenWeatherMap API
+
+---
