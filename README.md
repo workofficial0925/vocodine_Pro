@@ -54,7 +54,7 @@ This project demonstrates voice interaction, backend integration, real-world API
 
 ---
 
-## Tech Stack
+## 🧰 Tech Stack
 
 ### 💻 Frontend
 - React.js
@@ -128,5 +128,14 @@ To get started with **VocoDine**, follow these steps:
 
 - After running the frontend, open your browser at [http://localhost:3000](http://localhost:3000) (React default) to access the app.  
 - Make sure the backend server is running before using the frontend.
+
+---
+
+## 🎯 Quick Test
+
+- Click Start Booking
+- Allow microphone access
+- Speak naturally and follow the voice prompts
+- Confirm the booking at the end
 
 ---
