@@ -188,3 +188,19 @@ vocodine/
 ```
 
 ---
+
+## 🗨️ Conversation Flow
+
+  1. Check for Booking Intent
+  2. Ask number of guests
+  3. Ask booking date
+  4. Fetch weather for that date
+  5. Suggest indoor / outdoor seating
+  6. Ask booking time
+  7. Ask cuisine preference
+  8. Ask EmailId (not mandatory)
+  9. Ask special requests
+  10. Confirm and save booking
+  11. Send confirmation mail with booking details to EmailID (if provided)
+
+> The assistant never skips steps and handles both positive and negative responses.
