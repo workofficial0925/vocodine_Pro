@@ -233,3 +233,14 @@ When building VocoDine, I wanted the app to be **easy to use** and the **code ea
 ### Organized Code Structure
 - Backend logic is in **Controllers** and frontend API calls are in a single **Service file**.
 - This separation makes the code easier to maintain, debug, and extend in the future.
+
+### Custom CSS Design
+- Custom CSS was written instead of using libraries/frameworks like Tailwind CSS or Material-UI.
+- Keeps the app lightweight and demonstrates my ability to **create clean, modern layouts from scratch** (e.g., soft UI cards, balanced spacing).
+
+### Tool Choices
+- **Web Speech API**: free, browser-native, simple for voice input/output.
+- **chrono-node**: interprets natural date phrases for consistent database storage.
+- **MongoDB + Mongoose**: flexible and easy to work with for storing bookings.
+
+---
