@@ -293,3 +293,11 @@ This project demonstrates my ability to:
 This project is licensed under the **MIT License**. See the LICENSE file for more info.
 
 ---
+
+## ❤️ Built With Love
+
+**VocoDine** was built with ❤️ by **Sandeep Mukku**  
+
+Thank you for checking out the project! 🙌
+
+---
