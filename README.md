@@ -68,3 +68,6 @@ This project demonstrates voice interaction, backend integration, real-world API
 - Node.js
 - Express.js
 
+### Database 🗄️
+- MongoDB Atlas
+- Mongoose
